@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Converter Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 File Converter Pro</h1>
+            <p>Convert your files instantly in browser - 20+ formats supported</p>
+        </div>
+
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                </svg>
+                <h3>Drop files here or click to browse</h3>
+                <p>Support: Images, Documents, Audio & Video files</p>
+                <input type="file" id="fileInput" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.csv,.json,.xml" multiple hidden>
+            </div>
+        </div>
+
+        <div class="files-section" id="filesSection" style="display: none;">
+            <h3>Selected Files</h3>
+            <div id="filesList"></div>
+            
+            <div class="conversion-controls">
+                <label for="formatSelect">Convert to:</label>
+                <select id="formatSelect">
+                    <optgroup label="📄 Document Formats">
+                        <option value="pdf">PDF</option>
+                        <option value="txt">TXT (Plain Text)</option>
+                        <option value="docx">DOCX (Word Document)</option>
+                        <option value="csv">CSV (Spreadsheet)</option>
+                        <option value="json">JSON</option>
+                        <option value="xml">XML</option>
+                    </optgroup>
+                    <optgroup label="🖼️ Image Formats">
+                        <option value="jpg">JPG/JPEG</option>
+                        <option value="png">PNG</option>
+                        <option value="webp">WebP</option>
+                        <option value="gif">GIF</option>
+                        <option value="bmp">BMP</option>
+                        <option value="ico">ICO (Icon)</option>
+                        <option value="svg">SVG</option>
+                    </optgroup>
+                    <optgroup label="🎵 Audio Formats">
+                        <option value="mp3">MP3</option>
+                        <option value="wav">WAV</option>
+                        <option value="ogg">OGG</option>
+                        <option value="aac">AAC</option>
+                        <option value="m4a">M4A</option>
+                    </optgroup>
+                    <optgroup label="🎬 Video Formats">
+                        <option value="mp4">MP4</option>
+                        <option value="webm">WebM</option>
+                        <option value="avi">AVI</option>
+                        <option value="mov">MOV</option>
+                        <option value="mkv">MKV</option>
+                    </optgroup>
+                    <optgroup label="📦 Archive Formats">
+                        <option value="zip">ZIP</option>
+                        <option value="base64">Base64 Encoded</option>
+                    </optgroup>
+                </select>
+                <button id="convertBtn" class="convert-btn">Convert Now</button>
+            </div>
+
+            <!-- Conversion Options Panel -->
+            <div class="options-panel" id="optionsPanel">
+                <h4>⚙️ Conversion Options</h4>
+                
+                <!-- Image Options -->
+                <div class="option-group" id="imageOptions" style="display: none;">
+                    <label>
+                        Quality:
+                        <input type="range" id="imageQuality" min="1" max="100" value="90">
+                        <span id="qualityValue">90%</span>
+                    </label>
+                    <label>
+                        <input type="checkbox" id="resizeImage">
+                        Resize Image
+                    </label>
+                    <div id="resizeControls" style="display: none;">
+                        <label>
+                            Width: <input type="number" id="imageWidth" placeholder="800" min="1">
+                        </label>
+                        <label>
+                            Height: <input type="number" id="imageHeight" placeholder="600" min="1">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- PDF Options -->
+                <div class="option-group" id="pdfOptions" style="display: none;">
+                    <label>
+                        <input type="checkbox" id="pdfCompression" checked>
+                        Compress PDF
+                    </label>
+                    <label>
+                        Page Orientation:
+                        <select id="pdfOrientation">
+                            <option value="portrait">Portrait</option>
+                            <option value="landscape">Landscape</option>
+                        </select>
+                    </label>
+                    <label>
+                        Page Size:
+                        <select id="pdfPageSize">
+                            <option value="a4">A4</option>
+                            <option value="letter">Letter</option>
+                            <option value="legal">Legal</option>
+                        </select>
+                    </label>
+                </div>
+
+                <!-- Audio/Video Options -->
+                <div class="option-group" id="mediaOptions" style="display: none;">
+                    <label>
+                        Bitrate:
+                        <select id="mediaBitrate">
+                            <option value="128">128 kbps</option>
+                            <option value="192" selected>192 kbps</option>
+                            <option value="256">256 kbps</option>
+                            <option value="320">320 kbps</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-section" id="resultSection" style="display: none;">
+            <div class="success-message">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                <h3>Conversion Complete!</h3>
+                <div class="conversion-info">
+                    <p id="conversionDetails"></p>
+                </div>
+                <button id="downloadBtn" class="download-btn">📥 Download File</button>
+                <button id="resetBtn" class="reset-btn">🔄 Convert Another</button>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container" id="progressContainer" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="progress-text" id="progressText">Converting... 0%</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
